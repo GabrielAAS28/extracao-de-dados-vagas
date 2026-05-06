@@ -2,36 +2,6 @@
 
 Production-grade asynchronous scraping pipeline for the **Diário Oficial da União** (https://www.in.gov.br). The project demonstrates a clean, fully-containerized architecture: an async scraper, a worker with an in-memory task queue, a PostgreSQL store, and a FastAPI service.
 
-## Architecture
-
-```
-                  +------------------+
-                  |   FastAPI API    |  GET /data, POST /scrape
-                  |  (uvicorn :8000) |
-                  +---------+--------+
-                            |
-                  enqueue ScrapeTask
-                            v
-            +------------------------------+
-            |   Embedded ScrapingWorker    |
-            |  scheduler -> InMemoryQueue  |
-            |          -> consumers (N)    |
-            +---------------+--------------+
-                            |
-                            v
-              +-----------------------------+
-              |     ScrapingPipeline        |
-              |  scrape -> dedupe -> persist|
-              +---------------+-------------+
-                              |
-              +---------------+---------------+
-              v                               v
-   +--------------------+          +-----------------------+
-   | DiarioOficialScraper|         |  PostgreSQL (async)   |
-   |  aiohttp + bs4     |          |   SQLAlchemy 2.0 ORM  |
-   +--------------------+          +-----------------------+
-```
-
 The same worker code runs in two places:
 
 - **Inside the API container** for development convenience (single `docker-compose up` brings everything up).
